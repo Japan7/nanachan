@@ -41,6 +41,7 @@ from nanachan.nanapi.model import (
     CharaSelectResult,
     MediaType,
     NewTradeBody,
+    RollCharacterDetails,
     RollData,
     TradeSelectResult,
     WaicolleRank,
@@ -484,7 +485,36 @@ class WaifuOwnership:
     in_trade: WaifuOwnershipTypes = field(default_factory=partial(WaifuOwnershipTypes, '🔀'))
 
 
-async def chara_embed(bot: Bot, chara: CharaSelectResult) -> Embed:
+class RollCharacterData:
+    def __init__(self, charas: dict[int, CharaSelectResult], details: list[RollCharacterDetails]):
+        self.charas = charas
+        self.details = {detail.id_al: detail for detail in details}
+        for detail in details:
+            detail.edges.sort(key=lambda edge: edge.character_role == 'BACKGROUND')
+
+
+async def chara_embed(
+    bot: Bot,
+    chara: CharaSelectResult,
+    roll_data: RollCharacterData | None = None,
+) -> Embed:
+    if roll_data is None:
+        api = get_nanapi()
+        async with asyncio.TaskGroup() as tg:
+            edges_task = tg.create_task(WaifuHelper.get_edges(chara.id_al))
+            waifus_task = tg.create_task(api.waicolle.waicolle_get_waifus(chara_id_al=chara.id_al))
+            trackers_task = tg.create_task(
+                api.waicolle.waicolle_get_players(chara_id_al=chara.id_al)
+            )
+        edges = edges_task.result()
+        waifus = waifus_task.result().raise_exc().result
+        trackers = trackers_task.result().raise_exc().result
+    else:
+        details = roll_data.details[chara.id_al]
+        edges = details.edges
+        waifus = details.waifus
+        trackers = details.trackers
+
     title = STAFF_GARBAGE.sub(' ', chara.name_user_preferred)
     if chara.name_native is not None:
         title += f' ({chara.name_native})'
@@ -514,11 +544,6 @@ async def chara_embed(bot: Bot, chara: CharaSelectResult) -> Embed:
     if (gender := chara.fuzzy_gender) is not None:
         embed.add_field(name='Gender', value=gender, inline=False)
 
-    resp1 = await get_nanapi().anilist.anilist_get_chara_chara_edges(chara.id_al)
-    resp1 = resp1.raise_exc()
-    edges = resp1.result
-    edges.sort(key=lambda edge: edge.character_role == 'BACKGROUND')
-
     animes = []
     mangas = []
     seiyuu = None
@@ -542,10 +567,6 @@ async def chara_embed(bot: Bot, chara: CharaSelectResult) -> Embed:
         embed.add_field(name='Animeography Top 5', value=' • '.join(animes[:5]), inline=False)
     if len(mangas) > 0:
         embed.add_field(name='Mangaography Top 5', value=' • '.join(mangas[:5]), inline=False)
-
-    resp2 = await get_nanapi().waicolle.waicolle_get_waifus(chara_id_al=chara.id_al)
-    resp2 = resp2.raise_exc()
-    waifus = resp2.result
 
     players_waifus = filter(
         lambda w: (int(w.owner.user.discord_id) != bot.bot_id) and not w.frozen and not w.blooded,
@@ -639,10 +660,6 @@ async def chara_embed(bot: Bot, chara: CharaSelectResult) -> Embed:
             name='Owned by', value=' • '.join(sorted(text, key=str.casefold)), inline=False
         )
 
-    resp3 = await get_nanapi().waicolle.waicolle_get_players(chara_id_al=chara.id_al)
-    resp3 = resp3.raise_exc()
-    trackers = resp3.result
-
     members = set(
         str(bot.get_user(int(tracker.user.discord_id)))
         for tracker in trackers
@@ -663,8 +680,12 @@ async def chara_embed(bot: Bot, chara: CharaSelectResult) -> Embed:
     return embed
 
 
-async def chara_page(bot: Bot, chara: CharaSelectResult) -> dict[str, Embed]:
-    embed = await chara_embed(bot, chara)
+async def chara_page(
+    bot: Bot,
+    chara: CharaSelectResult,
+    roll_data: RollCharacterData | None = None,
+) -> dict[str, Embed]:
+    embed = await chara_embed(bot, chara, roll_data)
     return dict(embed=embed)
 
 

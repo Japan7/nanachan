@@ -1625,6 +1625,14 @@ class RoleSelectAllResult(BaseModel):
     role_id: str
 
 
+class RollCharacterDetails(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    id_al: int
+    edges: list['CEdgeSelectFilterCharaResult']
+    waifus: list['WaifuSelectResult']
+    trackers: list['PlayerSelectResult']
+
+
 class RollData(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
     id: str

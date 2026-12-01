@@ -142,6 +142,7 @@ from .model import (
     RoleDeleteByRoleIdResult,
     RoleInsertSelectResult,
     RoleSelectAllResult,
+    RollCharacterDetails,
     RollData,
     SearchIdsALBody,
     SearchWaifusBody,
@@ -5423,6 +5424,47 @@ class WaicolleModule:
             if resp.status == 404:
                 return Error[Literal[404], HTTPExceptionModel](
                     code=404, result=HTTPExceptionModel(**(await resp.json()))
+                )
+            if resp.status == 401:
+                return Error[Literal[401], HTTPExceptionModel](
+                    code=401, result=HTTPExceptionModel(**(await resp.json()))
+                )
+            if resp.status == 422:
+                return Error[Literal[422], HTTPValidationError](
+                    code=422, result=HTTPValidationError(**(await resp.json()))
+                )
+            raise aiohttp.ClientResponseError(
+                resp.request_info,
+                resp.history,
+                status=resp.status,
+                message=str(resp.reason),
+                headers=resp.headers,
+            )
+
+    async def waicolle_get_roll_character_details(
+        self, body: list[int], client_id: UUID | None = None
+    ) -> (
+        Success[Literal[200], list[RollCharacterDetails]]
+        | Error[Literal[401], HTTPExceptionModel]
+        | Error[Literal[422], HTTPValidationError]
+    ):
+        """Get character edges, ownership, and trackers for roll results in one request.
+
+        Duplicate IDs are returned once; unknown IDs have empty detail lists."""
+        url = f'{self.server_url}/waicolle/waifus/roll-details'
+        params = {
+            'client_id': client_id,
+        }
+        params = prep_serialization(params)
+
+        async with self.session.post(
+            url,
+            params=params,
+            json=body,
+        ) as resp:
+            if resp.status == 200:
+                return Success[Literal[200], list[RollCharacterDetails]](
+                    code=200, result=[RollCharacterDetails(**e) for e in (await resp.json())]
                 )
             if resp.status == 401:
                 return Error[Literal[401], HTTPExceptionModel](

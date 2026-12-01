@@ -87,6 +87,7 @@ from nanachan.utils.waicolle import (
     WC_COLOR,
     WC_EMOJI,
     RankHelper,
+    RollCharacterData,
     RollResultsView,
     RollSelectorView,
     TradeConfirmationView,
@@ -497,14 +498,19 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         pages = []
         nb = len(waifus)
 
-        resp = await get_nanapi().anilist.anilist_get_charas(
-            ids_al=','.join(str(w.character.id_al) for w in waifus)
-        )
-        resp = resp.raise_exc()
-        charas = {c.id_al: c for c in resp.result}
+        chara_ids = list(dict.fromkeys(w.character.id_al for w in waifus))
+        async with asyncio.TaskGroup() as tg:
+            charas_task = tg.create_task(
+                get_nanapi().anilist.anilist_get_charas(ids_al=','.join(map(str, chara_ids)))
+            )
+            details_task = tg.create_task(
+                get_nanapi().waicolle.waicolle_get_roll_character_details(chara_ids)
+            )
+        charas = {c.id_al: c for c in charas_task.result().raise_exc().result}
+        roll_data = RollCharacterData(charas, details_task.result().raise_exc().result)
 
         for waifu in waifus:
-            pages.append(chara_page(self.bot, charas[waifu.character.id_al]))
+            pages.append(chara_page(self.bot, charas[waifu.character.id_al], roll_data))
 
         content = (
             f'{user.mention}'
@@ -513,7 +519,13 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
             f'{self.bot.get_emoji_str("hype" if nb else "saladedefruits")}'
         )
 
-        summary_pages = self.list_paginator(user, waifus, title='Summary', spoiler=spoiler)
+        summary_pages = self.list_paginator(
+            user,
+            waifus,
+            title='Summary',
+            spoiler=spoiler,
+            roll_data=roll_data,
+        )
 
         allowed_mentions = discord.AllowedMentions(users=not silent)
 
@@ -613,6 +625,7 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         title: str = 'Character list',
         spoiler: bool = False,
         custom_lines: Iterable[str] | None = None,
+        roll_data: RollCharacterData | None = None,
     ) -> list[Coroutine]:
         total = len(waifus)
         if total == 0:
@@ -631,7 +644,14 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
             sub_custom_lines = [] if sub_custom_lines is None else sub_custom_lines
             pages.append(
                 self._list_page(
-                    i, list(sublist), owner, title, spoiler, total, list(sub_custom_lines)
+                    i,
+                    list(sublist),
+                    owner,
+                    title,
+                    spoiler,
+                    total,
+                    list(sub_custom_lines),
+                    roll_data,
                 )
             )
 
@@ -646,6 +666,7 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         spoiler: bool,
         total: int,
         sub_custom_lines: list[str] | None = None,
+        roll_data: RollCharacterData | None = None,
     ) -> dict[str, Embed | Any]:
         if sub_custom_lines is None:
             sub_custom_lines = []
@@ -653,21 +674,22 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         text = []
 
         if len(waifus) > 0:
-            edges = {}
-            async with asyncio.TaskGroup() as tg:
-                chara_ids = [w.character.id_al for w in waifus]
-                resp_task = tg.create_task(
-                    get_nanapi().anilist.anilist_get_charas(ids_al=','.join(map(str, chara_ids)))
-                )
-
-                edge_tasks = [
-                    (cid, tg.create_task(WaifuHelper.get_edges(cid))) for cid in chara_ids
-                ]
-
-            resp = await resp_task
-            resp = resp.raise_exc()
-            charas = {c.id_al: c for c in resp.result}
-            edges = {cid: await task for cid, task in edge_tasks}
+            chara_ids = {w.character.id_al for w in waifus}
+            if roll_data is None:
+                async with asyncio.TaskGroup() as tg:
+                    resp_task = tg.create_task(
+                        get_nanapi().anilist.anilist_get_charas(
+                            ids_al=','.join(map(str, chara_ids))
+                        )
+                    )
+                    edge_tasks = {
+                        cid: tg.create_task(WaifuHelper.get_edges(cid)) for cid in chara_ids
+                    }
+                charas = {c.id_al: c for c in resp_task.result().raise_exc().result}
+                edges = {cid: task.result() for cid, task in edge_tasks.items()}
+            else:
+                charas = roll_data.charas
+                edges = {cid: roll_data.details[cid].edges for cid in chara_ids}
 
             padding = int(math.log10(i * PER_PAGE + len(waifus)) + 1)
             chara_str_tasks = []
