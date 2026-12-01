@@ -1711,8 +1711,8 @@ wheels = [
 
 [[package]]
 name = "mahou-py"
-version = "0.1.dev366+g0ce65a674"
-source = { git = "https://github.com/Japan7/mahou.py.git?rev=0ce65a67454b10a7515a8de06baa6c1b119ba4db#0ce65a67454b10a7515a8de06baa6c1b119ba4db" }
+version = "0.1.dev367+g2c31198be"
+source = { git = "https://github.com/Japan7/mahou.py.git?rev=2c31198be175849047312671340dfc8eca7637f8#2c31198be175849047312671340dfc8eca7637f8" }
 dependencies = [
     { name = "aiohttp" },
     { name = "jinja2" },
@@ -2139,7 +2139,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "fawltydeps", specifier = ">=0.19.0" },
-    { name = "mahou-py", git = "https://github.com/Japan7/mahou.py.git?rev=0ce65a67454b10a7515a8de06baa6c1b119ba4db" },
+    { name = "mahou-py", git = "https://github.com/Japan7/mahou.py.git?rev=2c31198be175849047312671340dfc8eca7637f8" },
     { name = "pyright", specifier = "==1.1.414" },
     { name = "requests", specifier = "==2.34.2" },
     { name = "ruff", specifier = "==0.17.6" },
