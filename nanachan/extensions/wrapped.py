@@ -10,7 +10,7 @@ from nanachan.nanapi.model import WrappedEmbed
 
 
 class Wrapped(Cog):
-    YEAR = 2025
+    YEAR = 2026
 
     def __init__(self, bot: Bot):
         super().__init__(bot)
