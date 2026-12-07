@@ -50,7 +50,7 @@ dev = [
 
 [tool.uv.sources]
 discord-py = { git = "https://github.com/Japan7/discord.py.git", rev = "cb57034123f0473a09ca45faea39856211bc403f" }
-mahou-py = { git = "https://github.com/Japan7/mahou.py.git", rev = "3e5fb8c530d72e74f59ad932e0d6ad65bef8bc17" }
+mahou-py = { git = "https://github.com/Japan7/mahou.py.git", rev = "45826dce08c8d4c6b22df9c8f8ab5cd5bbc6a26a" }
 
 [project.urls]
 homepage = "https://github.com/Japan7/nanachan"
