@@ -407,8 +407,8 @@ class AutoNavigatorView(NavigatorView):
             embed.set_thumbnail(url=thumbnail_url)
 
             if page_fields is not None:
-                for field in page_fields:
-                    embed.add_field(**asdict(field))
+                for embed_field in page_fields:
+                    embed.add_field(**asdict(embed_field))
 
             page: dict[str, Any] = dict(embed=embed)
             if attachments is not None:
