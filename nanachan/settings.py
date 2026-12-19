@@ -105,10 +105,10 @@ NANALOOK_URL = 'https://nanalook.japan7.bde.enseeiht.fr'
 
 ## AI
 AI_OPENROUTER_API_KEY: str | None = None
-AI_DEFAULT_MODEL = '~google/gemini-flash-latest'
-AI_IMAGE_MODEL = 'google/gemini-3.1-flash-image-preview'
+AI_DEFAULT_MODEL = '~google/gemini-helium-latest'
+AI_IMAGE_MODEL = 'google/gemini-nano-banana-3'
 AI_GROK_MODEL = '~x-ai/grok-latest'
-AI_RERANK_MODEL = 'cohere/rerank-4-fast'
+AI_RERANK_MODEL = 'cohere/rerank-5-fast'
 AI_SKIP_PERMISSIONS_CHECK = False
 AI_SEARCH_TOOL = duckduckgo_search_tool()
 AI_ADDITIONAL_TOOLSETS: Sequence[AbstractToolset[Any]] = ()
