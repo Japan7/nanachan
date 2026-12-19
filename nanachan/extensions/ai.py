@@ -29,7 +29,7 @@ from nanachan.utils.ai import (
     ChatDeps,
     chat_stream,
     chat_toolset,
-    get_model_config,
+    get_model,
     get_nanapi_toolset,
     to_binary_content,
     web_toolset,
@@ -54,12 +54,6 @@ async def fetch_skills():
 @app_commands.guild_only()
 class AI(Cog, required_settings=RequiresAI):
     slash_ai = NanaGroup(name='ai', guild_ids=[ALL_GUILDS], description='AI commands')
-
-    @staticmethod
-    def system_prompt(run_ctx: RunContext[ChatDeps]):
-        if (system_prompt := run_ctx.deps.config.get('system_prompt')) is not None:
-            return system_prompt
-        return AI.default_system_prompt(run_ctx)
 
     @staticmethod
     def default_system_prompt(run_ctx: RunContext[ChatDeps]):
@@ -129,7 +123,7 @@ class AI(Cog, required_settings=RequiresAI):
         self.bot = bot
 
         self.agent = Agent(deps_type=ChatDeps)
-        self.agent.system_prompt(self.system_prompt)
+        self.agent.system_prompt(self.default_system_prompt)
         self.agent_lock = asyncio.Lock()
 
         self.contexts = dict[int, ChatContext]()
@@ -180,7 +174,7 @@ class AI(Cog, required_settings=RequiresAI):
     ):
         async with self.agent_lock, thread.typing():
             chat_ctx = self.contexts[thread.id]
-            model, config = get_model_config(model_name or chat_ctx.model_name)
+            model = get_model(model_name or chat_ctx.model_name)
 
             bot_user = ctx.bot.user
             assert bot_user
@@ -190,36 +184,21 @@ class AI(Cog, required_settings=RequiresAI):
                 .removeprefix(f'@{SLASH_PREFIX}grok')
                 .strip()
             ]
-            if config.get('content_only'):
-                for attachment in ctx.message.attachments:
-                    if bin_content := await to_binary_content(attachment):
-                        content.append(bin_content)
-            else:
-                message = await ctx._state.http.get_message(ctx.channel.id, ctx.message.id)  # pyright: ignore[reportPrivateUsage]
-                content.extend(['This is the raw user message data:', json.dumps(message)])
-                for attachment in ctx.message.attachments:
-                    if bin_content := await to_binary_content(attachment):
-                        content.extend([f'This is attachment {attachment.filename}:', bin_content])
+            message = await ctx._state.http.get_message(ctx.channel.id, ctx.message.id)  # pyright: ignore[reportPrivateUsage]
+            content.extend(['This is the raw user message data:', json.dumps(message)])
+            for attachment in ctx.message.attachments:
+                if bin_content := await to_binary_content(attachment):
+                    content.extend([f'This is attachment {attachment.filename}:', bin_content])
 
-            if user_id := config.get('impersonate'):
-                impersonated_user = ctx.bot.get_user(user_id)
-                assert impersonated_user
-                webhook = await ctx.get_user_webhook(user=impersonated_user)
-                send = webhook.send
-            else:
-                send = (
-                    ctx.message.reply
-                    if isinstance(ctx.message.channel, discord.Thread)
-                    else thread.send
-                )
+            send = (
+                ctx.message.reply
+                if isinstance(ctx.message.channel, discord.Thread)
+                else thread.send
+            )
             allowed_mentions = AllowedMentions.none()
             allowed_mentions.replied_user = True
 
-            toolsets = (
-                [get_nanapi_toolset(), chat_toolset, web_toolset, *AI_ADDITIONAL_TOOLSETS]
-                if not config.get('content_only')
-                else None
-            )
+            toolsets = [get_nanapi_toolset(), chat_toolset, web_toolset, *AI_ADDITIONAL_TOOLSETS]
 
             try:
                 async with self.agent:
@@ -228,7 +207,7 @@ class AI(Cog, required_settings=RequiresAI):
                         user_prompt=content,
                         message_history=chat_ctx.history,
                         model=model,
-                        deps=ChatDeps(config, ctx, thread, chat_ctx.skills),
+                        deps=ChatDeps(ctx, thread, chat_ctx.skills),
                         toolsets=toolsets,
                     ):
                         resp = await send(content=part, allowed_mentions=allowed_mentions)

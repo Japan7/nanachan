@@ -1,14 +1,11 @@
 # pyright: reportConstantRedefinition=false
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Mapping, Sequence
+from typing import Any, Sequence
 from zoneinfo import ZoneInfo
 
 from discord.utils import utcnow
 from pydantic_ai import AbstractToolset
 from pydantic_ai.common_tools.duckduckgo import duckduckgo_search_tool
-
-if TYPE_CHECKING:
-    from nanachan.utils.ai import ModelConfig
 
 LOG_LEVEL = 'INFO'
 # Enable code paths that should not be used in production
@@ -112,7 +109,6 @@ AI_DEFAULT_MODEL = '~google/gemini-flash-latest'
 AI_IMAGE_MODEL = 'google/gemini-3.1-flash-image-preview'
 AI_GROK_MODEL = '~x-ai/grok-latest'
 AI_RERANK_MODEL = 'cohere/rerank-4-fast'
-AI_CUSTOM_MODELS: Mapping[str, 'ModelConfig'] = {}
 AI_SKIP_PERMISSIONS_CHECK = False
 AI_SEARCH_TOOL = duckduckgo_search_tool()
 AI_ADDITIONAL_TOOLSETS: Sequence[AbstractToolset[Any]] = ()

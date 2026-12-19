@@ -3,7 +3,7 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, AsyncGenerator, Iterable, Sequence, TypedDict, cast
+from typing import TYPE_CHECKING, Any, AsyncGenerator, Iterable, Sequence, cast
 
 import discord
 from discord.ext import commands
@@ -40,7 +40,6 @@ from pydantic_ai.toolsets import FunctionToolset
 from nanachan.nanapi.client import get_nanapi
 from nanachan.nanapi.model import SkillSelectAllResult
 from nanachan.settings import (
-    AI_CUSTOM_MODELS,
     AI_DEFAULT_MODEL,
     AI_IMAGE_MODEL,
     AI_OPENROUTER_API_KEY,
@@ -57,30 +56,15 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class ModelConfig(TypedDict, total=False):
-    model: Model
-    system_prompt: str
-    content_only: bool
-    impersonate: int
-
-
-def get_model_config(model_name: str = AI_DEFAULT_MODEL) -> tuple[Model, ModelConfig]:
-    if config := AI_CUSTOM_MODELS.get(model_name):
-        model = config.get('model')
-        assert model
-    else:
-        assert AI_OPENROUTER_API_KEY
-        model = OpenRouterModel(
-            model_name,
-            provider=OpenRouterProvider(api_key=AI_OPENROUTER_API_KEY),
-            settings=OpenRouterModelSettings(
-                openrouter_provider=OpenRouterProviderConfig(
-                    zdr=not model_name.startswith('x-ai/')
-                )
-            ),
-        )
-        config = ModelConfig(model=model)
-    return model, config
+def get_model(model_name: str = AI_DEFAULT_MODEL) -> Model:
+    assert AI_OPENROUTER_API_KEY
+    return OpenRouterModel(
+        model_name,
+        provider=OpenRouterProvider(api_key=AI_OPENROUTER_API_KEY),
+        settings=OpenRouterModelSettings(
+            openrouter_provider=OpenRouterProviderConfig(zdr=not model_name.startswith('x-ai/'))
+        ),
+    )
 
 
 class StreamBuffer:
@@ -204,7 +188,6 @@ def get_nanapi_toolset():
 
 @dataclass
 class ChatDeps:
-    config: ModelConfig
     ctx: commands.Context['Bot']
     thread: discord.Thread
     skills: list[SkillSelectAllResult]
