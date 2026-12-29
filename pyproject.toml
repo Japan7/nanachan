@@ -62,6 +62,13 @@ include = ["nanachan/nanapi/_client.py"]
 [tool.ty.overrides.rules]
 invalid-argument-type = "ignore"
 
+# local_settings.py is user-specific and may redefine symbols from settings.py
+[[tool.ty.overrides]]
+include = ["nanachan/settings.py"]
+
+[tool.ty.overrides.rules]
+invalid-assignment = "ignore"
+
 [tool.ruff]
 line-length = 99
 
