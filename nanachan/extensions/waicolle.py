@@ -1058,7 +1058,12 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         trade = TradeHelper(self, data, can_author_accept=True, offeree_silent=True)
         try:
             await trade.send(
-                partial(ctx.reply, allowed_mentions=AllowedMentions(users=[ctx.author]))
+                partial(
+                    ctx.reply,
+                    allowed_mentions=AllowedMentions(
+                        users=[cast(discord.abc.Snowflake, ctx.author)]
+                    ),
+                )
             )
         except Exception:
             await trade.release()
@@ -1262,7 +1267,9 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         for trade in user_trades:
             send = partial(
                 interaction.followup.send,
-                allowed_mentions=AllowedMentions(users=[interaction.user]),
+                allowed_mentions=AllowedMentions(
+                    users=[cast(discord.abc.Snowflake, interaction.user)]
+                ),
             )
             await trade.send(send)
         if len(user_trades) == 0:
@@ -1900,22 +1907,18 @@ class WaifuCollection(Cog, name='WaiColle ~Waifu Collection~', required_settings
         async for resp in resps:
             sub_lines: list[str] = []
             match resp:
-                case Success(200, PlayerMediaStatsResult()):
-                    stat = resp.result
+                case Success(200, PlayerMediaStatsResult() as stat):
                     desc = (
                         f'`[{stat.media.type[0]}-{stat.media.id_al}]` '
                         f'**{stat.media.title_user_preferred}**'
                     )
-                case Success(200, PlayerStaffStatsResult()):
-                    stat = resp.result
+                case Success(200, PlayerStaffStatsResult() as stat):
                     name_native = f' ({stat.staff.name_native})' if stat.staff.name_native else ''
                     desc = (
                         f'`[S-{stat.staff.id_al}]` '
                         f'**{stat.staff.name_user_preferred}{name_native}**'
                     )
-                case Success(200, PlayerCollectionStatsResult()):
-                    stat = resp.result
-
+                case Success(200, PlayerCollectionStatsResult() as stat):
                     for media in stat.collection.medias:
                         sub_lines.append(
                             f'​　　`[{media.type[0]}-{media.id_al}]` {media.title_user_preferred}'

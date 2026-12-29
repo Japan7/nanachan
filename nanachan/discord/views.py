@@ -705,7 +705,7 @@ class StringSelectorView(CompositeNavigatorView):
         ]
 
     @classmethod
-    async def create(
+    async def create(  # ty: ignore[incompatible-method-override]
         cls,
         bot: Bot,
         send_function: Callable,

@@ -4,6 +4,7 @@ import logging
 import textwrap
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import cast
 
 import discord
 from discord import AllowedMentions, app_commands
@@ -163,7 +164,7 @@ class AI(Cog, required_settings=RequiresAI):
                 auto_archive_duration=60,
             )
         if user_to_add:
-            await thread.add_user(user_to_add)
+            await thread.add_user(cast(discord.abc.Snowflake, user_to_add))
         return thread
 
     async def chat(
@@ -184,7 +185,7 @@ class AI(Cog, required_settings=RequiresAI):
                 .removeprefix(f'@{SLASH_PREFIX}grok')
                 .strip()
             ]
-            message = await ctx._state.http.get_message(ctx.channel.id, ctx.message.id)  # pyright: ignore[reportPrivateUsage]
+            message = await ctx._state.http.get_message(ctx.channel.id, ctx.message.id)
             content.extend(['This is the raw user message data:', json.dumps(message)])
             for attachment in ctx.message.attachments:
                 if bin_content := await to_binary_content(attachment):

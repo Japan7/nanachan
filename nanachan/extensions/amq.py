@@ -104,7 +104,7 @@ class Roll(AMQCommand):
         return self.__func_doc__ % choice(random_shows)
 
     @__doc__.setter
-    def __doc__(self, value: str):  # type:ignore
+    def __doc__(self, value: str):
         self.__func_doc__ = value
 
 
@@ -1278,7 +1278,8 @@ class AMQ(Cog, required_settings=RequiresAMQ):
             icon_url='http://animemusicquiz.com/favicon-32x32.png',
         )
 
-        for player in sorted(results['players'], key=itemgetter('position'))[:25]:
+        players: list[dict[str, Any]] = results['players']
+        for player in sorted(players, key=itemgetter('position'))[:25]:
             player_id = player['gamePlayerId']
 
             with suppress(KeyError):

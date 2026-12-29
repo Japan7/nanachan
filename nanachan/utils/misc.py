@@ -6,7 +6,18 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import suppress
 from functools import cache, lru_cache, singledispatch, update_wrapper
-from typing import Any, AsyncIterable, Callable, Coroutine, NotRequired, Optional, Type, TypedDict
+from typing import (
+    Any,
+    AsyncIterable,
+    Callable,
+    Coroutine,
+    NotRequired,
+    Optional,
+    Protocol,
+    Type,
+    TypedDict,
+    TypeVar,
+)
 
 import aiohttp
 import backoff
@@ -45,7 +56,14 @@ __all__ = (
 EXECUTOR = ProcessPoolExecutor()
 
 
-conn_backoff = backoff.on_exception(
+_F = TypeVar('_F', bound=Callable[..., Any])
+
+
+class BackoffDecorator(Protocol):
+    def __call__(self, func: _F, /) -> _F: ...
+
+
+conn_backoff: BackoffDecorator = backoff.on_exception(
     backoff.expo,
     (aiohttp.ClientConnectorError, aiohttp.ClientConnectionError, aiohttp.ContentTypeError),
     max_time=600,
@@ -56,11 +74,11 @@ def give_up(exception):
     return 400 <= exception.status < 500
 
 
-response_backoff = backoff.on_exception(
+response_backoff: BackoffDecorator = backoff.on_exception(
     backoff.expo, aiohttp.ClientResponseError, max_time=600, giveup=give_up
 )
 
-timeout_backoff = backoff.on_exception(
+timeout_backoff: BackoffDecorator = backoff.on_exception(
     backoff.expo, aiohttp.ServerTimeoutError, max_time=300, max_tries=5
 )
 
