@@ -3,9 +3,6 @@ nanachan/nanachan.egg-info/
 __pycache__/
 local_settings.py
 
-# for macOS pleb
-.DS_Store
-
 .envrc
 .autoenv.zsh
 .vim
@@ -16,3 +13,7 @@ local_settings.py
 
 # AI
 /node_modules/
+
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/*.example.json
