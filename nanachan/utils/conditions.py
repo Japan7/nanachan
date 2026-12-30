@@ -154,7 +154,7 @@ class Condition(abc.ABC):
 
     @classmethod
     @abc.abstractmethod
-    async def deserialize(cls, waifu_cog, *args: Any, **kwargs: Any) -> Condition:
+    async def deserialize(cls, waifu_cog, **kwargs) -> Condition:
         pass
 
     def __init__(self, waifu_cog: WaifuCollection):

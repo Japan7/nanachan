@@ -31,7 +31,7 @@ async def main() -> None:
         )
 
         # FIXME: ugly hack
-        client_mod = cast(ClientModule, client.client)
+        client_mod = cast(ClientModule, client.client)  # pyright: ignore[reportAttributeAccessIssue]
         res = await client_mod.client_register(new_client)
         match res:
             case Success():

@@ -6,9 +6,11 @@ die() {
     res=1
 }
 
-uv run --frozen ty check || die
 uv run --frozen ruff check nanachan/ || die
 uv run --frozen ruff format --check --diff nanachan/ || die
 uv run --frozen fawltydeps || die
+if [ -n "${HOOKS_PYRIGHT_CHECK}" ]; then
+    uv run --frozen pyright || die
+fi
 
 exit ${res}

@@ -4,7 +4,7 @@ import asyncio
 import inspect
 import logging
 from functools import wraps
-from typing import Any, Callable, Concatenate, Coroutine, cast, override
+from typing import Callable, Concatenate, Coroutine, override
 
 from discord import Interaction, InteractionCallbackResponse, app_commands
 from discord.ext.commands import CommandError, Context
@@ -82,9 +82,8 @@ def app_command_decorator[**P, T](func: Callable[P, T]):
     @wraps(func)
     def decorated(*args: P.args, **kwargs: P.kwargs):
         def cmd_decorator(func):
-            kw = cast(dict[str, Any], kwargs)
-            kw['name'] = f'{SLASH_PREFIX}{kw.get("name", cast(Any, func).__name__)}'
-            return app_commands.command(*args, **kw)(func)
+            kwargs['name'] = f'{SLASH_PREFIX}{kwargs.get("name", func.__name__)}'
+            return app_commands.command(*args, **kwargs)(func)
 
         return cmd_decorator
 
@@ -97,8 +96,7 @@ nana_command = app_command_decorator(app_commands.command)
 def group_decorator[**P, R](func: Callable[P, R]):
     @wraps(func)
     def decorated(*args: P.args, **kwargs: P.kwargs):
-        kw = cast(dict[str, Any], kwargs)
-        kw['name'] = f'{SLASH_PREFIX}{kw.get("name", cast(Any, func).__name__)}'
+        kwargs['name'] = f'{SLASH_PREFIX}{kwargs.get("name", func.__name__)}'
         return func(*args, **kwargs)
 
     return decorated

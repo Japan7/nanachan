@@ -34,7 +34,7 @@ async def load_bearer_token():
 
         session = get_session(NANAPI_URL)
         session_backoff = backoff.on_predicate(backoff.expo, check_invalid)
-        session._request = session_backoff(session._request)
+        session._request = session_backoff(session._request)  # pyright: ignore[reportPrivateUsage]
 
         body = Body_client_login(
             grant_type='password', username=NANAPI_CLIENT_USERNAME, password=NANAPI_CLIENT_PASSWORD
@@ -60,7 +60,7 @@ def get_nanapi():
         backoff.expo, lambda r: r.status == 401, max_tries=2, on_backoff=auth_on_backoff
     )
 
-    session._request = auth_backoff(session_backoff(wrap_request(session._request)))
+    session._request = auth_backoff(session_backoff(wrap_request(session._request)))  # pyright: ignore[reportPrivateUsage]
 
     return session
 
@@ -69,7 +69,7 @@ def get_nanapi():
 def get_nanapi_basic_auth(username: str, password: str):
     session = get_session(NANAPI_URL)
 
-    session._request = wrap_basic_auth(session._request, username, password)
+    session._request = wrap_basic_auth(session._request, username, password)  # type: ignore[reportPrivateUsage]
 
     return session
 
@@ -84,8 +84,7 @@ def wrap_request[**P, T](
             await load_bearer_token()
         await bearer_ready.wait()
         headers = {'Authorization': f'Bearer {bearer_token}'}
-        kw = cast(dict[str, Any], kwargs)
-        kw.setdefault('headers', {}).update(headers)
+        cast(dict[str, Any], kwargs.setdefault('headers', {})).update(headers)
         return await _request(*args, **kwargs)
 
     return _wrapped
@@ -99,8 +98,7 @@ def wrap_basic_auth[**P, T](
 
     async def _wrapped(*args: P.args, **kwargs: P.kwargs):
         headers = {'Authorization': f'Basic {basic_hash}'}
-        kw = cast(dict[str, Any], kwargs)
-        kw.setdefault('headers', {}).update(headers)
+        cast(dict[str, Any], kwargs.setdefault('headers', {})).update(headers)
         return await _request(*args, **kwargs)
 
     return _wrapped

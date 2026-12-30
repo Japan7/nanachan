@@ -1,3 +1,4 @@
+# pyright: reportConstantRedefinition=false
 from pathlib import Path
 from typing import Any, Sequence
 from zoneinfo import ZoneInfo
@@ -45,9 +46,9 @@ BUREAU_ROLE_ID = 0000
 YEAR_ROLES: Sequence[int] = tuple()
 
 ## Welcome messages
-WELCOME_MSG: str = ':relaxed: いらっしゃいませ {member}〜〜！ :relaxed:'
-WELCOME_BOT: str = 'びーぷ！びぷぶぷ？'
-FAREWELL_MSG: str = 'ばいばい {member}〜〜！'
+WELCOME_MSG = ':relaxed: いらっしゃいませ {member}〜〜！ :relaxed:'
+WELCOME_BOT = 'びーぷ！びぷぶぷ？'
+FAREWELL_MSG = 'ばいばい {member}〜〜！'
 
 ## Easter eggs
 WASABI_FREQUENCY = 250

@@ -5,7 +5,7 @@ import logging
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any
 
 import backoff
 import valkey.asyncio as aiovalkey
@@ -164,7 +164,7 @@ class StringValue(_StringValueMixin, BaseValkey[str]):
 
 
 class _IntegerLikeValue(BaseValkey[int]):
-    BYTEORDER: Literal['little', 'big'] = 'big'
+    BYTEORDER = 'big'
 
     def __init__(self, key: str, int_bytes: int = 4, signed: bool = True, **kwargs):
         super().__init__(key, **kwargs)

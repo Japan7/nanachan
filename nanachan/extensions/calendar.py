@@ -71,7 +71,7 @@ class Calendar_Generator(Cog, name='Calendar'):
     async def sync_all_events(self):
         logger.info('Start syncing all events')
         resp = await get_nanapi().calendar.calendar_get_guild_events(
-            start_after=datetime.now(TZ).isoformat()
+            start_after=datetime.now(TZ).isoformat()  # type: ignore - FIXME: fix mahou.py
         )
         resp = resp.raise_exc()
 

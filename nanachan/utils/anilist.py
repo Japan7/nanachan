@@ -94,7 +94,7 @@ class MediaNavigator(NavigatorView):
         return page
 
     @classmethod
-    async def create(  # ty: ignore[incompatible-method-override]
+    async def create(
         cls,
         bot,
         send_function: Callable,

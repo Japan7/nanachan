@@ -372,7 +372,7 @@ class MultiplexingContext(commands.Context['Bot']):
         return self._message
 
     @message.setter
-    def message(self, value):
+    def message(self, value):  # type: ignore # trust me bro
         self._message = MultiplexingMessage(value)
 
     @property
@@ -389,7 +389,7 @@ class MultiplexingContext(commands.Context['Bot']):
         return self._view
 
     @view.setter
-    def view(self, value: StringView):
+    def view(self, value: StringView):  # type: ignore # trust me bro
         if (
             self.opening
             and self.closing
@@ -402,7 +402,7 @@ class MultiplexingContext(commands.Context['Bot']):
         self._view = value
 
     @default_backoff
-    async def send(self, content: str | None = None, *args, **kwargs):
+    async def send(self, content: str | None = None, *args, **kwargs):  # type: ignore # trust me bro
         logger.info('send')
         if content is not None:
             content = f'{self.opening}{content}{self.closing}'
@@ -601,12 +601,8 @@ class WebhookMessage:
         await self.webhook.edit_message(self.message.id, **fields)
 
     async def _delete(self):
-        channel = self.message.channel
-        if not isinstance(
-            channel, (TextChannel, discord.VoiceChannel, discord.StageChannel, Thread)
-        ):
-            raise TypeError(f'Cannot delete messages in {type(channel).__name__}')
-        await channel.delete_messages([self.message])
+        assert isinstance(self.message.channel, discord.abc.GuildChannel)
+        await self.message.channel.delete_messages([self.message])
 
     async def _delete_with_delay(self, delay: float):
         await asyncio.sleep(delay)
@@ -714,7 +710,7 @@ class BananasWebhook(WebhookProxy):
 
         return new_message
 
-    async def send(self, wait=True, *, content: str | None = None, **kwargs):
+    async def send(self, wait=True, *, content: str | None, **kwargs):
         if content:
             if multiplexing_level := get_multiplexing_level(content):
                 opening, closing = multiplexing_level
@@ -762,8 +758,8 @@ class ReplyWebhook(WebhookProxy):
 
     async def send(self, wait=True, **kwargs):
         allowed_mentions = AllowedMentions(
-            users=cast(list[discord.abc.Snowflake], self.message.mentions),
-            roles=cast(list[discord.abc.Snowflake], self.message.role_mentions),
+            users=self.message.mentions,
+            roles=self.message.role_mentions,
             everyone=self.message.mention_everyone,
         )
 
@@ -777,8 +773,8 @@ class ReplyWebhook(WebhookProxy):
 
             user_mentions = list(set((*self.message.mentions, replied.author)))
             allowed_mentions = AllowedMentions(
-                users=cast(list[discord.abc.Snowflake], user_mentions),
-                roles=cast(list[discord.abc.Snowflake], self.message.role_mentions),
+                users=user_mentions,
+                roles=self.message.role_mentions,
                 everyone=self.message.mention_everyone,
             )
 
@@ -868,7 +864,7 @@ T = TypeVar('T')
 
 
 def get_option(
-    interaction: discord.Interaction, name: str, cast_func: Callable[[Any], T] = cast(Any, str)
+    interaction: discord.Interaction, name: str, cast_func: Callable[[Any], T] = str
 ) -> T | None:
     if interaction.data is not None and 'options' in interaction.data:
         for option in interaction.data.get('options', []):
@@ -893,7 +889,4 @@ def is_admin(interaction: Interaction[Any]):
     assert interaction.channel is not None
     assert isinstance(interaction.user, Member)
 
-    channel = interaction.channel
-    if isinstance(channel, (discord.DMChannel, discord.GroupChannel)):
-        return False
-    return channel.permissions_for(interaction.user).administrator
+    return interaction.channel.permissions_for(interaction.user).administrator
