@@ -7,9 +7,9 @@ from typing import Any, Callable, cast
 import backoff
 from aiohttp import ClientResponse
 
+from nanachan.nanapi._client import ClientSession, get_session
 from nanachan.nanapi._client import Error as Error  # noqa: F401
 from nanachan.nanapi._client import Success as Success  # noqa: F401
-from nanachan.nanapi._client import get_session
 from nanachan.nanapi._client import success as success
 from nanachan.nanapi.model import Body_client_login
 from nanachan.settings import NANAPI_CLIENT_PASSWORD, NANAPI_CLIENT_USERNAME, NANAPI_URL
@@ -47,7 +47,7 @@ async def load_bearer_token():
 
 
 @cache
-def get_nanapi():
+def get_nanapi() -> ClientSession:
     session = get_session(NANAPI_URL)
 
     session_backoff = backoff.on_predicate(backoff.expo, check_invalid)
@@ -66,7 +66,7 @@ def get_nanapi():
 
 
 @cache
-def get_nanapi_basic_auth(username: str, password: str):
+def get_nanapi_basic_auth(username: str, password: str) -> ClientSession:
     session = get_session(NANAPI_URL)
 
     session._request = wrap_basic_auth(session._request, username, password)  # type: ignore[reportPrivateUsage]
