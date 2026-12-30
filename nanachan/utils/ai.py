@@ -231,7 +231,7 @@ async def get_raw_parent_channel(run_ctx: RunContext[ChatDeps]):
         if isinstance(ctx.channel, discord.Thread) and ctx.channel.parent
         else ctx.channel.id
     )
-    return await ctx._state.http.get_channel(channel_id)  # pyright: ignore[reportPrivateUsage]
+    return await ctx._state.http.get_channel(channel_id)
 
 
 @chat_toolset.tool
@@ -239,7 +239,7 @@ async def get_raw_replied_message(run_ctx: RunContext[ChatDeps]):
     """Retrieve the message that the current message is replying to, if any."""
     ctx = run_ctx.deps.ctx
     if ctx.message.reference and ctx.message.reference.message_id:
-        return await ctx._state.http.get_message(  # pyright: ignore[reportPrivateUsage]
+        return await ctx._state.http.get_message(
             ctx.message.reference.channel_id,
             ctx.message.reference.message_id,
         )
@@ -250,7 +250,7 @@ async def get_raw_replied_message(run_ctx: RunContext[ChatDeps]):
 async def fetch_raw_channel(run_ctx: RunContext[ChatDeps], channel_id: str):
     """Fetch a channel."""
     ctx = run_ctx.deps.ctx
-    return await ctx._state.http.get_channel(channel_id)  # pyright: ignore[reportPrivateUsage]
+    return await ctx._state.http.get_channel(channel_id)
 
 
 @chat_toolset.tool
@@ -261,7 +261,7 @@ async def fetch_raw_message(
 ):
     """Fetch a message from a channel."""
     ctx = run_ctx.deps.ctx
-    return await ctx._state.http.get_message(channel_id, message_id)  # pyright: ignore[reportPrivateUsage]
+    return await ctx._state.http.get_message(channel_id, message_id)
 
 
 @chat_toolset.tool

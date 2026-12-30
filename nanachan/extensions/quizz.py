@@ -219,10 +219,15 @@ class Quizz(Cog, required_settings=RequiresQuizz):
         game = resp.result
 
         assert isinstance(ctx.author, Member)
-        if not (
-            ctx.channel.permissions_for(ctx.author).administrator
-            or ctx.author.id == int(game.quizz.author.discord_id)
-        ):
+        channel = ctx.channel
+        is_admin = (
+            False
+            if isinstance(
+                channel, (discord.DMChannel, discord.GroupChannel, discord.PartialMessageable)
+            )
+            else channel.permissions_for(ctx.author).administrator
+        )
+        if not (is_admin or ctx.author.id == int(game.quizz.author.discord_id)):
             raise commands.CommandError('Not the author or an admin')
 
         embed = Embed(title='Current answer', description=game.quizz.answer, colour=COLOR_BANANA)
@@ -242,10 +247,15 @@ class Quizz(Cog, required_settings=RequiresQuizz):
         game = resp.result
 
         assert isinstance(ctx.author, Member)
-        if not (
-            ctx.channel.permissions_for(ctx.author).administrator
-            or ctx.author.id == int(game.quizz.author.discord_id)
-        ):
+        channel = ctx.channel
+        is_admin = (
+            False
+            if isinstance(
+                channel, (discord.DMChannel, discord.GroupChannel, discord.PartialMessageable)
+            )
+            else channel.permissions_for(ctx.author).administrator
+        )
+        if not (is_admin or ctx.author.id == int(game.quizz.author.discord_id)):
             raise commands.CommandError('Not the author or an admin')
 
         cls = self.quizz_cls[int(game.quizz.channel_id)]

@@ -56,7 +56,5 @@ or
 cp hooks/pre-commit .git/hooks
 ```
 
-By default it will run `ruff check` on the codebase and `pyright` if the
-`HOOKS_PYRIGHT_CHECK` environment variable is set (because pyright is very
-slow).
+It will run all `ty check`, `ruff check`, `ruff format --check`, and `fawltydeps` on the codebase.
 In any case the CI will run the same commands and report the errors just the same.

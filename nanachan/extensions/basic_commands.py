@@ -475,8 +475,8 @@ class BasicCommands(Cog, name='Basic Commands'):
     async def get_thread_summary(self, thread: Thread) -> tuple[Thread, str]:
         if not RequiresAI.configured:
             return thread, ''
-        channel = await thread._state.http.get_channel(thread.id)  # pyright: ignore[reportPrivateUsage]
-        messages = await thread._state.http.logs_from(thread.id, limit=20)  # pyright: ignore[reportPrivateUsage]
+        channel = await thread._state.http.get_channel(thread.id)
+        messages = await thread._state.http.logs_from(thread.id, limit=20)
         model = get_model()
         resp = await self.agent.run(
             [

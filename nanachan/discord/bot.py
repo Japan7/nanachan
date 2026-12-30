@@ -492,7 +492,7 @@ class Bot(commands.AutoShardedBot):
         self,
         message: Message | WebhookMessage | Interaction[Client],
         *,
-        cls: type[T] = MultiplexingContext,
+        cls: type[T] = cast(Any, MultiplexingContext),
     ) -> T:
         return await super().get_context(message, cls=cls)  # type: ignore
 

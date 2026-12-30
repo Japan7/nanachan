@@ -41,7 +41,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "pyright==1.1.414",
+    "ty==1.5.0",
     "ruff==0.17.8",
     "mahou-py",
     "requests==2.34.2",
@@ -55,16 +55,12 @@ mahou-py = { git = "https://github.com/Japan7/mahou.py.git", rev = "9f60c22066a4
 [project.urls]
 homepage = "https://github.com/Japan7/nanachan"
 
-[tool.pyright]
-pythonVersion = "3.13"
-typeCheckingMode = "strict"
-reportMissingParameterType = false
-reportMissingTypeArgument = false
-reportMissingTypeStubs = false
-reportUnknownArgumentType = false
-reportUnknownMemberType = false
-reportUnknownParameterType = false
-reportUnknownVariableType = false
+# ty rejects aiohttp's SimpleQuery alias in isinstance()
+[[tool.ty.overrides]]
+include = ["nanachan/nanapi/_client.py"]
+
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"
 
 [tool.ruff]
 line-length = 99
@@ -107,7 +103,7 @@ ignore_unused = [
     # dev tools
     "fawltydeps",
     "ruff",
-    "pyright",
+    "ty",
     # we have 1st party utils modules with the same name
     # https://github.com/tweag/FawltyDeps/issues/419
     "discord-py",
