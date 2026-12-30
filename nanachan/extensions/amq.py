@@ -104,7 +104,7 @@ class Roll(AMQCommand):
         return self.__func_doc__ % choice(random_shows)
 
     @__doc__.setter
-    def __doc__(self, value: str):
+    def __doc__(self, value: str):  # pyright: ignore[reportIncompatibleVariableOverride]
         self.__func_doc__ = value
 
 

@@ -70,9 +70,7 @@ class Calendar_Generator(Cog, name='Calendar'):
 
     async def sync_all_events(self):
         logger.info('Start syncing all events')
-        resp = await get_nanapi().calendar.calendar_get_guild_events(
-            start_after=datetime.now(TZ).isoformat()
-        )
+        resp = await get_nanapi().calendar.calendar_get_guild_events(start_after=datetime.now(TZ))
         resp = resp.raise_exc()
 
         db_events = {int(e.discord_id): e for e in resp.result}

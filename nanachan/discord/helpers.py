@@ -19,6 +19,7 @@ from typing import (
     TypeVar,
     Unpack,
     cast,
+    override,
 )
 
 import dateparser
@@ -372,7 +373,7 @@ class MultiplexingContext(commands.Context['Bot']):
         return self._message
 
     @message.setter
-    def message(self, value):
+    def message(self, value):  # pyright: ignore[reportIncompatibleVariableOverride]
         self._message = MultiplexingMessage(value)
 
     @property
@@ -389,7 +390,7 @@ class MultiplexingContext(commands.Context['Bot']):
         return self._view
 
     @view.setter
-    def view(self, value: StringView):
+    def view(self, value: StringView):  # pyright: ignore[reportIncompatibleVariableOverride]
         if (
             self.opening
             and self.closing
@@ -402,7 +403,8 @@ class MultiplexingContext(commands.Context['Bot']):
         self._view = value
 
     @default_backoff
-    async def send(self, content: str | None = None, *args, **kwargs):
+    @override
+    async def send(self, content: str | None = None, *args, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
         logger.info('send')
         if content is not None:
             content = f'{self.opening}{content}{self.closing}'
